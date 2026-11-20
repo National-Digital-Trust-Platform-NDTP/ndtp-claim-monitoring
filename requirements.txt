@@ -9,3 +9,4 @@ lime>=0.2.0.1
 python-dotenv>=1.0
 # Optional, only for Indonesian->English translation (large download):
 # argostranslate>=1.9
+psycopg[binary]>=3.2,<4

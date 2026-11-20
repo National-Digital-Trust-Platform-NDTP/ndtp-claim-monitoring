@@ -10,6 +10,8 @@ Usage (from the repo root):
 
 import argparse
 import sys
+import time
+from datetime import datetime
 
 import config
 from collectors import news_collector, reddit_collector, telegram_collector
@@ -50,15 +52,12 @@ RUNNERS = {
 }
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Multi-source claim collector")
-    parser.add_argument("--sources", nargs="+", choices=list(RUNNERS), default=list(RUNNERS))
-    args = parser.parse_args()
-
+def run_once(sources):
+    """One full collection round over the chosen sources."""
     init_db(config.DB_PATH)
     total_new = total_seen = 0
 
-    for source in args.sources:
+    for source in sources:
         try:
             items = RUNNERS[source]()
         except Exception as e:
@@ -73,8 +72,32 @@ def main():
                 new_here += 1
         print(f"[main] {source}: {len(items)} fetched, {new_here} new")
 
-    print(f"\n[main] done. {total_new} new / {total_seen} fetched this run.")
-    print(f"[main] database holds {count_items(config.DB_PATH)} items ({config.DB_PATH})")
+    print(f"[main] round done. {total_new} new / {total_seen} fetched. "
+          f"Database holds {count_items(config.DB_PATH)} items ({config.DB_PATH})")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Multi-source claim collector")
+    parser.add_argument("--sources", nargs="+", choices=list(RUNNERS), default=list(RUNNERS))
+    parser.add_argument(
+        "--every", type=float, default=None, metavar="MINUTES",
+        help="repeat the collection every N minutes until stopped with Ctrl+C",
+    )
+    args = parser.parse_args()
+
+    if args.every is None:
+        run_once(args.sources)
+        return
+
+    print(f"[main] collecting every {args.every:g} minutes. Press Ctrl+C to stop.")
+    try:
+        while True:
+            print(f"\n[main] === round started {datetime.now():%Y-%m-%d %H:%M:%S} ===")
+            run_once(args.sources)
+            print(f"[main] sleeping {args.every:g} minutes...")
+            time.sleep(args.every * 60)
+    except KeyboardInterrupt:
+        print("\n[main] stopped by user.")
 
 
 if __name__ == "__main__":
