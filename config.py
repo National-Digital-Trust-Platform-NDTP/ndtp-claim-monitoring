@@ -16,12 +16,8 @@ ROOT_DIR = Path(__file__).resolve().parent
 DB_PATH = str(ROOT_DIR / "data" / "claims.db")
 
 # --- News RSS feeds (English) ----------------------------------------------
-NEWS_FEEDS = [
-    "http://feeds.bbci.co.uk/news/rss.xml",
-    "https://www.theguardian.com/world/rss",
-    "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
-]
-
+# International news disabled for Indonesia-focused monitoring
+NEWS_FEEDS = []
 # --- News RSS feeds (Indonesian coverage) -----------------------------------
 # Bahasa Indonesia feeds (ANTARA, Indonesia's national news agency).
 INDONESIAN_NEWS_FEEDS = [
@@ -46,12 +42,7 @@ TELEGRAM_CHANNELS = [
 ]
 
 # --- Reddit -----------------------------------------------------------------
-SUBREDDITS = [
-    "news",
-    "worldnews",
-    "politics",
-    "conspiracy",  # unverified claims cluster here, useful for testing
-]
+SUBREDDITS = [  ]
 INDONESIAN_SUBREDDITS = [
     "indonesia",
     "indonesian",
